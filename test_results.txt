@@ -10,3 +10,9 @@ FINAL AUTOMATED PROMPT TEST SPLIT RESULTS
 Total examples: 16
 Average total score:  34.856
 Average normalized:   0.607
+==================================================
+FINAL STEM AGENT WITH WEB SEARCH TOOL TEST RESULTS
+==================================================
+Total examples: 16
+Average total score:  30.688
+Average normalized:   0.547
