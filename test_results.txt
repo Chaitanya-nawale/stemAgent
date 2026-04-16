@@ -1,0 +1,12 @@
+==================================================
+FINAL BASELINE TEST SPLIT RESULTS
+==================================================
+Total examples: 16
+Average total score:  32.191
+Average normalized:   0.575
+==================================================
+FINAL AUTOMATED PROMPT TEST SPLIT RESULTS
+==================================================
+Total examples: 16
+Average total score:  34.856
+Average normalized:   0.607

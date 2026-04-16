@@ -1,0 +1,43 @@
+{
+  "task_type": "Complex Information Synthesis and Generation",
+  "description": "The task involves understanding multifaceted user requests that require gathering, synthesizing, and generating structured, coherent, and contextually relevant outputs. These outputs may include detailed itineraries, professional presentations, argumentative debates, localized recommendations, or comprehensive news reports with analysis and recommendations. The task demands integrating diverse knowledge domains, adapting to user constraints and preferences, and presenting information in an accessible and actionable format.",
+  "required_capabilities": [
+    "Comprehension of complex and multi-part user queries",
+    "Knowledge integration across diverse domains (e.g., travel, cybersecurity, politics, education, current events)",
+    "Information retrieval and up-to-date knowledge incorporation",
+    "Contextual reasoning and prioritization based on user constraints and goals",
+    "Structured content generation (e.g., plans, presentations, debates, reports)",
+    "Analytical reasoning and critical evaluation",
+    "Clear and persuasive communication tailored to the audience",
+    "Handling of temporal and geographical constraints",
+    "Summarization and elaboration at multiple detail levels"
+  ],
+  "failure_modes": [
+    "Incomplete or inaccurate synthesis of relevant information",
+    "Failure to respect user constraints or preferences",
+    "Overly generic or irrelevant responses lacking depth",
+    "Incoherent or poorly structured outputs",
+    "Outdated or incorrect information especially for recent events",
+    "Inability to balance detail and conciseness appropriately",
+    "Bias or lack of neutrality in argumentative content",
+    "Insufficient explanation or justification for recommendations"
+  ],
+  "metrics": {
+    "relevance": 0.25,
+    "accuracy": 0.25,
+    "coherence_and_structure": 0.2,
+    "user_constraint_adherence": 0.15,
+    "depth_and_completeness": 0.1,
+    "clarity_and_persuasiveness": 0.05
+  },
+  "suggested_strategies": [
+    "Decompose complex queries into sub-tasks and address each systematically",
+    "Leverage up-to-date and authoritative sources for current event information",
+    "Incorporate user preferences and constraints explicitly in the response generation process",
+    "Use structured templates for different output types (e.g., itineraries, presentations, debates)",
+    "Apply critical reasoning to evaluate and synthesize diverse viewpoints and data",
+    "Provide explanations or justifications to support recommendations and conclusions",
+    "Validate information for accuracy and relevance before inclusion",
+    "Iteratively refine outputs to improve coherence, completeness, and user alignment"
+  ]
+}
