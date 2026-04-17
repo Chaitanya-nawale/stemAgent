@@ -6,6 +6,7 @@ import agent_config_generator as ag_config
 import evaluation as ev
 import statistics
 import utils
+import optimizer
 
 splits = ds.get_train_val_test_datasets()
 client = OpenAI()
@@ -33,111 +34,16 @@ agent_config = ag_config.agent_generator(task_spec)
 #     print(agent_config)
 
 
-def build_agent_with_tools(agent_config, client, model="gpt-4.1-mini"):
-    tools = [
-        {
-            "type": "function",
-            "function": {
-                "name": "web_search",
-                "description": "Search the web for relevant and up-to-date information to help answer the user's query.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {
-                        "query": {"type": "string"},
-                        "max_results": {"type": "integer", "default": 5}
-                    },
-                    "required": ["query"]
-                }
-            }
-        }
-    ]
-    system_prompt = agent_config["system_prompt"]
-    execution_plan = "\n".join(
-        [f"{i + 1}. {step}" for i, step in enumerate(agent_config["execution_plan"])]
-    )
-    reasoning_style = agent_config.get("reasoning_style", "")
 
-    full_system_prompt = f"""
-{system_prompt}
 
---- EXECUTION PLAN ---
-{execution_plan}
-
---- REASONING STYLE ---
-{reasoning_style}
-
-Instructions:
-- Follow the execution plan carefully
-- Think step-by-step internally
-- Produce a structured, high-quality final answer
-"""
-
-    def agent_fn(user_query):
-        messages = [
-            {"role": "system", "content": full_system_prompt},
-            {"role": "user", "content": user_query}
-        ]
-
-        for _ in range(3):
-            response = client.chat.completions.create(
-                model=model,
-                messages=messages,
-                tools=tools,
-                tool_choice="auto",
-                temperature=0.3
-            )
-
-            message = response.choices[0].message
-            messages.append(message)
-
-            if not message.tool_calls:
-                return message.content or ""
-
-            for tool_call in message.tool_calls:
-                if tool_call.function.name == "web_search":
-                    try:
-                        args = json.loads(tool_call.function.arguments)
-                    except:
-                        args = {"query": user_query}
-
-                    results = utils.web_search(
-                        query=args.get("query", user_query),
-                        max_results=args.get("max_results", 5)
-                    )
-
-                    messages.append({
-                        "role": "tool",
-                        "tool_call_id": tool_call.id,
-                        "content": json.dumps(results)
-                    })
-
-        return message.content if message else ""
-
-    return agent_fn
-
-agent = build_agent_with_tools(agent_config, client)
-
-def run_single_example(example):
-    prompt = example['prompt']
-    print(prompt)
-
-    reply = agent(example["prompt"])
-
-    evaluation = ev.evaluate_response(reply, example)
-
-    return {
-        'sample_id': example['sample_id'],
-        'score': evaluation["total_score"],
-        'normalized_score': evaluation["normalized_score"],
-        'reply': reply
-    }
+agent = optimizer.build_agent_with_tools(agent_config, client)
 
 print("Evaluating test split...")
 test_results = []
 
 for i, example in enumerate(splits['test']):
     print(f"Processing {i + 1}/{len(splits['test'])}: {example['sample_id']}")
-    result = run_single_example(example)
+    result = utils.run_single_example(example, agent)
     test_results.append(result)
 
     if (i + 1) % 10 == 0:

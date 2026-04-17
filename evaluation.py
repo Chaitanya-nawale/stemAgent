@@ -27,6 +27,19 @@ def extract_json(text):
 
     return None
 
+def extract_failures_from_details(evaluation):
+    failures = []
+
+    for item in evaluation.get("details", []):
+        score = item.get("score", 0)
+        criterion = item.get("criterion", "")
+        reason = item.get("reason", "")
+
+        if score < 0.5:
+            failures.append(f"{criterion} | {reason}")
+
+    return failures
+
 def evaluate_response(response_text, sample, model="gpt-4.1-mini"):
     rubrics = sample["rubrics"]
 

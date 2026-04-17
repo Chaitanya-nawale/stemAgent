@@ -1,4 +1,5 @@
 from ddgs import DDGS
+import evaluation as ev
 
 def web_search(query: str, max_results: int = 5):
     results = []
@@ -10,3 +11,17 @@ def web_search(query: str, max_results: int = 5):
                 "snippet": r.get("body", "")
             })
     return results
+
+def run_single_example(example, agent):
+    prompt = example['prompt']
+    print(prompt)
+
+    reply = agent(example["prompt"])
+    evaluation = ev.evaluate_response(reply, example)
+
+    return {
+        'sample_id': example['sample_id'],
+        'score': evaluation["total_score"],
+        'normalized_score': evaluation["normalized_score"],
+        'reply': reply
+    }

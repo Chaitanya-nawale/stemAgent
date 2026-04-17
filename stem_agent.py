@@ -5,6 +5,8 @@ import task_analyser as ta
 import agent_config_generator as ag_config
 import evaluation as ev
 import statistics
+import utils
+import optimizer
 
 splits = ds.get_train_val_test_datasets()
 client = OpenAI()
@@ -31,68 +33,14 @@ agent_config = ag_config.agent_generator(task_spec)
 #     agent_config = json.load(f)
 #     print(agent_config)
 
-
-def build_agent_without_tools(agent_config, client, model="gpt-4.1-mini"):
-    system_prompt = agent_config["system_prompt"]
-    execution_plan = "\n".join(
-        [f"{i + 1}. {step}" for i, step in enumerate(agent_config["execution_plan"])]
-    )
-    reasoning_style = agent_config.get("reasoning_style", "")
-
-    full_system_prompt = f"""
-{system_prompt}
-
---- EXECUTION PLAN ---
-{execution_plan}
-
---- REASONING STYLE ---
-{reasoning_style}
-
-Instructions:
-- Follow the execution plan carefully
-- Think step-by-step internally
-- Produce a structured, high-quality final answer
-"""
-
-    def agent_fn(user_query):
-        messages = [
-            {"role": "system", "content": full_system_prompt},
-            {"role": "user", "content": user_query}
-        ]
-
-        response = client.chat.completions.create(
-            model=model,
-            messages=messages,
-            temperature=0.7
-        )
-
-        return response.choices[0].message.content
-
-    return agent_fn
-
-agent = build_agent_without_tools(agent_config, client)
-
-def run_single_example(example):
-    prompt = example['prompt']
-    print(prompt)
-
-    reply = agent(example["prompt"])
-
-    evaluation = ev.evaluate_response(reply, example)
-
-    return {
-        'sample_id': example['sample_id'],
-        'score': evaluation["total_score"],
-        'normalized_score': evaluation["normalized_score"],
-        'reply': reply
-    }
+agent = optimizer.build_agent_without_tools(agent_config, client)
 
 print("Evaluating test split...")
 test_results = []
 
 for i, example in enumerate(splits['test']):
     print(f"Processing {i + 1}/{len(splits['test'])}: {example['sample_id']}")
-    result = run_single_example(example)
+    result = utils.run_single_example(example, agent)
     test_results.append(result)
 
     if (i + 1) % 10 == 0:
